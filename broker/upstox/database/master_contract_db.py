@@ -302,8 +302,14 @@ def delete_upstox_temp_data(input_path, output_path):
 def master_contract_download():
     logger.info("Downloading Master Contract")
     url = "https://assets.upstox.com/market-quote/instruments/exchange/complete.json.gz"
-    input_path = "tmp/temp_upstox.json.gz"
-    output_path = "tmp/upstox.json"
+    # Use absolute path for tmp directory
+    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    tmp_dir = os.path.join(base_dir, "tmp")
+    if not os.path.exists(tmp_dir):
+        os.makedirs(tmp_dir)
+        
+    input_path = os.path.join(tmp_dir, "temp_upstox.json.gz")
+    output_path = os.path.join(tmp_dir, "upstox.json")
     try:
         download_and_unzip_upstox_data(url, input_path, output_path)
         token_df = process_upstox_json(output_path)

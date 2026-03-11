@@ -370,6 +370,28 @@ def process_angel_json(path):
     df.loc[df["instrumenttype"] == "FUTCUR", "instrumenttype"] = "FUT"
     df.loc[df["instrumenttype"] == "FUTIRC", "instrumenttype"] = "FUT"
     df.loc[df["instrumenttype"] == "FUTIRT", "instrumenttype"] = "FUT"
+    
+    # NFO Symbol Reformatting (Universal Symbol Generation)
+    nfo_mask = df['exchange'] == 'NFO'
+    
+    def format_strike(strike):
+        try:
+            return str(int(float(strike)))
+        except (ValueError, TypeError):
+            return str(strike)
+
+    # Futures
+    df.loc[nfo_mask & (df['instrumenttype'] == 'FUT'), 'symbol'] = (
+        df['name'] + df['expiry'].str.replace('-', '', regex=False) + 'FUT'
+    )
+    
+    # Options
+    df.loc[nfo_mask & (df['instrumenttype'] == 'CE'), 'symbol'] = (
+        df['name'] + df['expiry'].str.replace('-', '', regex=False) + df['strike'].apply(format_strike) + 'CE'
+    )
+    df.loc[nfo_mask & (df['instrumenttype'] == 'PE'), 'symbol'] = (
+        df['name'] + df['expiry'].str.replace('-', '', regex=False) + df['strike'].apply(format_strike) + 'PE'
+    )
 
     # Return the processed DataFrame
     return df
@@ -391,7 +413,14 @@ def delete_angel_temp_data(output_path):
 def master_contract_download():
     logger.info("Downloading Master Contract")
     url = "https://margincalculator.angelbroking.com/OpenAPI_File/files/OpenAPIScripMaster.json"
-    output_path = "tmp/angel.json"
+    
+    # Use absolute path for tmp directory
+    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    tmp_dir = os.path.join(base_dir, "tmp")
+    if not os.path.exists(tmp_dir):
+        os.makedirs(tmp_dir)
+    output_path = os.path.join(tmp_dir, "angel.json")
+    
     try:
         download_json_angel_data(url, output_path)
         token_df = process_angel_json(output_path)

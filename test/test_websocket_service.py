@@ -7,7 +7,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Add parent directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -66,7 +66,7 @@ def format_timestamp(timestamp):
         import pytz
 
         ist = pytz.timezone("Asia/Kolkata")
-        dt_ist = dt.replace(tzinfo=pytz.UTC).astimezone(ist)
+        dt_ist = dt.replace(tzinfo=pytz.timezone.utc).astimezone(ist)
         return dt_ist.strftime("%I:%M:%S %p")
     return "N/A"
 

@@ -3,7 +3,7 @@ import os
 import threading
 import time
 import urllib.parse
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import jwt
@@ -166,21 +166,21 @@ class BrokerData:
         return security_id, exchange_segment
 
     def _convert_date_to_utc(self, date_str: str) -> str:
-        """Convert IST date to UTC date for API request"""
+        """Convert IST date to timezone.utc date for API request"""
         # Simply return the date string as the API expects YYYY-MM-DD format
         return date_str
 
     def _convert_timestamp_to_ist(self, timestamp: int, is_daily: bool = False) -> int:
-        """Convert UTC timestamp to IST timestamp"""
+        """Convert timezone.utc timestamp to IST timestamp"""
         if is_daily:
             # For daily data, we want to show just the date
-            # The Dhan API returns timestamps at UTC midnight
+            # The Dhan API returns timestamps at timezone.utc midnight
             # We need to adjust to show the correct IST date
             utc_dt = datetime.utcfromtimestamp(timestamp)
             # Add IST offset to get the correct IST date
             ist_dt = utc_dt + timedelta(hours=5, minutes=30)
             # Create timestamp for start of that IST day (00:00:00)
-            # This will be 18:30 UTC of previous day
+            # This will be 18:30 timezone.utc of previous day
             start_of_day = datetime(ist_dt.year, ist_dt.month, ist_dt.day)
             # Return timestamp without timezone conversion (pandas will handle display)
             return int(start_of_day.timestamp() + 19800)  # Add 5:30 hours in seconds
@@ -410,7 +410,7 @@ class BrokerData:
                 # For daily data, use historical endpoint
                 endpoint = "/v2/charts/historical"
 
-                # Convert dates to UTC for API request
+                # Convert dates to timezone.utc for API request
                 utc_start_date = self._convert_date_to_utc(start_date)
                 # For end date, add one day to include the end date in results
                 if isinstance(end_date, str):
@@ -448,7 +448,7 @@ class BrokerData:
                 openinterest = response.get("open_interest", [])
 
                 for i in range(len(timestamps)):
-                    # Convert UTC timestamp to IST with proper daily formatting
+                    # Convert timezone.utc timestamp to IST with proper daily formatting
                     ist_timestamp = self._convert_timestamp_to_ist(timestamps[i], is_daily=True)
                     all_candles.append(
                         {
@@ -505,7 +505,7 @@ class BrokerData:
                         openinterest = response.get("open_interest", [])
 
                         for i in range(len(timestamps)):
-                            # Convert UTC timestamp to IST
+                            # Convert timezone.utc timestamp to IST
                             ist_timestamp = self._convert_timestamp_to_ist(timestamps[i])
                             all_candles.append(
                                 {
@@ -563,7 +563,7 @@ class BrokerData:
                             volumes = response.get("volume", [])
                             openinterest = response.get("open_interest", [])
                             for i in range(len(timestamps)):
-                                # Convert UTC timestamp to IST
+                                # Convert timezone.utc timestamp to IST
                                 ist_timestamp = self._convert_timestamp_to_ist(timestamps[i])
                                 all_candles.append(
                                     {

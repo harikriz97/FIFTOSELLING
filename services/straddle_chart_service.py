@@ -8,7 +8,7 @@ then looks up the corresponding CE and PE option prices to compute:
 - Synthetic Future = Strike + CE - PE
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import pytz
@@ -83,7 +83,7 @@ def _convert_timestamp_to_ist(df):
                 # Try as string datetime
                 df["datetime"] = pd.to_datetime(df["timestamp"])
                 if df["datetime"].dt.tz is None:
-                    df["datetime"] = df["datetime"].dt.tz_localize("UTC").dt.tz_convert(ist)
+                    df["datetime"] = df["datetime"].dt.tz_localize("timezone.utc").dt.tz_convert(ist)
                 else:
                     df["datetime"] = df["datetime"].dt.tz_convert(ist)
 
@@ -278,7 +278,7 @@ def get_straddle_chart_data(
             straddle = round(ce_price + pe_price, 2)
             synthetic_future = round(atm_strike + ce_price - pe_price, 2)
 
-            # Convert timestamp to Unix seconds (UTC) for lightweight-charts
+            # Convert timestamp to Unix seconds (timezone.utc) for lightweight-charts
             unix_seconds = int(ts.timestamp())
 
             series.append(

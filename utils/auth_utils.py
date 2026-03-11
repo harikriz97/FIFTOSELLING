@@ -2,7 +2,7 @@ import importlib
 import os
 import re
 import time
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from threading import Thread
 
 import pytz
@@ -27,7 +27,6 @@ logger = get_logger(__name__)
 
 # Timezones
 IST = pytz.timezone("Asia/Kolkata")
-UTC = pytz.utc
 
 
 def get_master_contract_cutoff(broker: str):
@@ -41,9 +40,9 @@ def get_master_contract_cutoff(broker: str):
 
     Crypto brokers (CRYPTO_BROKERS):
         Reads CRYPTO_MASTER_CONTRACT_CUTOFF_TIME (default "00:00").
-        Timezone: UTC.  Crypto markets run 24/7 on UTC; new expiry series can
-        appear at any time.  The default "00:00" UTC means: cache is valid for
-        the current UTC calendar day — the first login of each UTC day fetches
+        Timezone: timezone.utc.  Crypto markets run 24/7 on timezone.utc; new expiry series can
+        appear at any time.  The default "00:00" timezone.utc means: cache is valid for
+        the current timezone.utc calendar day — the first login of each timezone.utc day fetches
         fresh data, subsequent logins reuse it.
 
     Returns:
@@ -53,8 +52,8 @@ def get_master_contract_cutoff(broker: str):
         env_val = os.getenv("CRYPTO_MASTER_CONTRACT_CUTOFF_TIME", "00:00")
         default = (0, 0)
         env_name = "CRYPTO_MASTER_CONTRACT_CUTOFF_TIME"
-        tz = UTC
-        tz_label = "UTC"
+        tz = timezone.utc
+        tz_label = "timezone.utc"
     else:
         env_val = os.getenv("MASTER_CONTRACT_CUTOFF_TIME", "08:00")
         default = (8, 0)
@@ -86,7 +85,7 @@ def should_download_master_contract(broker):
     - If downloaded on a previous day: download fresh
 
     Indian brokers use IST and a default 08:00 IST cutoff.
-    Crypto brokers use UTC and a default 00:00 UTC cutoff (once per UTC day).
+    Crypto brokers use timezone.utc and a default 00:00 timezone.utc cutoff (once per timezone.utc day).
 
     Returns:
         tuple: (should_download: bool, reason: str)
@@ -98,7 +97,7 @@ def should_download_master_contract(broker):
 
     # Get cutoff time and reference timezone for this broker
     cutoff_hour, cutoff_minute, tz = get_master_contract_cutoff(broker)
-    tz_label = "UTC" if tz is UTC else "IST"
+    tz_label = "timezone.utc" if tz is timezone.utc else "IST"
 
     # Current calendar date in the broker's reference timezone
     now_tz = datetime.now(tz)

@@ -2,7 +2,7 @@ import json
 import os
 import time
 import traceback
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
 import httpx
@@ -800,8 +800,8 @@ class BrokerData:
 
                             # Parse date and values
                             dt = datetime.strptime(candle[0], "%Y-%m-%dT%H:%M:%S")
-                            # Make the datetime timezone-aware (UTC)
-                            dt = pytz.UTC.localize(dt)
+                            # Make the datetime timezone-aware (timezone.utc)
+                            dt = pytz.timezone.utc.localize(dt)
 
                             open_price = float(candle[1])
                             high_price = float(candle[2])
@@ -825,15 +825,15 @@ class BrokerData:
                             ):
                                 continue
 
-                            # For daily candles, create timestamp at midnight UTC like Angel does
+                            # For daily candles, create timestamp at midnight timezone.utc like Angel does
                             if interval.upper() == "D":
                                 # Extract the date from the API timestamp
                                 date_only = dt.date()
-                                # Create datetime at midnight UTC (same as Angel broker)
+                                # Create datetime at midnight timezone.utc (same as Angel broker)
                                 dt_midnight = datetime(
                                     date_only.year, date_only.month, date_only.day, 0, 0, 0
                                 )
-                                dt_midnight = pytz.UTC.localize(dt_midnight)
+                                dt_midnight = pytz.timezone.utc.localize(dt_midnight)
                                 timestamp_sec = int(dt_midnight.timestamp())
                             else:
                                 # For intraday candles, convert to IST and fix market hours

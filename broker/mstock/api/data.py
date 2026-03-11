@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
@@ -671,14 +671,14 @@ class BrokerData:
             # Handle timezone conversion based on whether timestamps are tz-aware
             if df["timestamp"].dt.tz is not None:
                 # Timestamps have timezone (e.g., +05:00)
-                # Convert to UTC first for correct epoch calculation
-                df["timestamp"] = df["timestamp"].dt.tz_convert("UTC")
+                # Convert to timezone.utc first for correct epoch calculation
+                df["timestamp"] = df["timestamp"].dt.tz_convert("timezone.utc")
                 # Remove timezone info
                 df["timestamp"] = df["timestamp"].dt.tz_localize(None)
             else:
-                # Timestamps are tz-naive, treat as IST and convert to UTC
+                # Timestamps are tz-naive, treat as IST and convert to timezone.utc
                 df["timestamp"] = df["timestamp"].dt.tz_localize("Asia/Kolkata")
-                df["timestamp"] = df["timestamp"].dt.tz_convert("UTC")
+                df["timestamp"] = df["timestamp"].dt.tz_convert("timezone.utc")
                 df["timestamp"] = df["timestamp"].dt.tz_localize(None)
 
             # For daily timeframe, normalize to midnight (00:00:00)
@@ -686,7 +686,7 @@ class BrokerData:
             if interval == "D":
                 df["timestamp"] = df["timestamp"].dt.normalize()
 
-            # Convert to Unix epoch (seconds since 1970-01-01 00:00:00 UTC)
+            # Convert to Unix epoch (seconds since 1970-01-01 00:00:00 timezone.utc)
             df["timestamp"] = df["timestamp"].astype("int64") // 10**9
 
             # Ensure numeric columns
@@ -807,9 +807,9 @@ class BrokerData:
             # Parse timestamp (format: "2025-04-04 15:27")
             df["timestamp"] = pd.to_datetime(df["timestamp"])
 
-            # Localize to IST and convert to UTC for epoch
+            # Localize to IST and convert to timezone.utc for epoch
             df["timestamp"] = df["timestamp"].dt.tz_localize("Asia/Kolkata")
-            df["timestamp"] = df["timestamp"].dt.tz_convert("UTC")
+            df["timestamp"] = df["timestamp"].dt.tz_convert("timezone.utc")
             df["timestamp"] = df["timestamp"].dt.tz_localize(None)
 
             # Convert to Unix epoch

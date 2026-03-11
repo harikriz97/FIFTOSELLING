@@ -2,7 +2,7 @@ import json
 import os
 import time
 import urllib.parse
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pandas as pd
@@ -479,7 +479,7 @@ class BrokerData:
             # Convert timestamp to datetime
             df["timestamp"] = pd.to_datetime(df["timestamp"])
 
-            # For daily timeframe, convert UTC to IST by adding 5 hours and 30 minutes
+            # For daily timeframe, convert timezone.utc to IST by adding 5 hours and 30 minutes
             if interval == "D":
                 df["timestamp"] = df["timestamp"] + pd.Timedelta(hours=5, minutes=30)
 
@@ -640,7 +640,7 @@ class BrokerData:
             # Convert timestamp to datetime
             df["timestamp"] = pd.to_datetime(df["timestamp"])
 
-            # For daily timeframe, convert UTC to IST by adding 5 hours and 30 minutes
+            # For daily timeframe, convert timezone.utc to IST by adding 5 hours and 30 minutes
             if interval == "D":
                 df["timestamp"] = df["timestamp"] + pd.Timedelta(hours=5, minutes=30)
 

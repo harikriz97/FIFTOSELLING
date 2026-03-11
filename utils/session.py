@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 
 import pytz
@@ -28,7 +28,7 @@ def get_session_expiry_time():
         logger.debug("Session expiry disabled (crypto broker / 24/7 market)")
         return timedelta(days=365)
 
-    now_utc = datetime.now(pytz.timezone("UTC"))
+    now_utc = datetime.now(pytz.utc)
     now_ist = now_utc.astimezone(pytz.timezone("Asia/Kolkata"))
 
     # Get configured expiry time or default to 3 AM
@@ -48,7 +48,7 @@ def get_session_expiry_time():
 
 def set_session_login_time():
     """Set the session login time in IST"""
-    now_utc = datetime.now(pytz.timezone("UTC"))
+    now_utc = datetime.now(pytz.utc)
     now_ist = now_utc.astimezone(pytz.timezone("Asia/Kolkata"))
     session["login_time"] = now_ist.isoformat()
     logger.info(f"Session login time set to: {now_ist}")
@@ -70,7 +70,7 @@ def is_session_valid():
         logger.debug("Session expiry disabled (crypto broker / 24/7 market)")
         return True
 
-    now_utc = datetime.now(pytz.timezone("UTC"))
+    now_utc = datetime.now(pytz.utc)
     now_ist = now_utc.astimezone(pytz.timezone("Asia/Kolkata"))
 
     # Parse login time

@@ -155,7 +155,7 @@ async def receive_and_print_data(websocket, duration=30):
                         print(f"Market Data: {data}")
                 else:
                     print(f"Received: {data}")
-            except TimeoutError:
+            except asyncio.TimeoutError:
                 # This is expected due to the timeout
                 pass
 

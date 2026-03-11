@@ -244,21 +244,39 @@ def fno_search_symbols_db(
             for r in results
         ]
 
-        # Only apply Python-level sorting if there's a search query
-        # For filter-only queries (FNO chain discovery), DB ordering is sufficient
-        if primary_term:
+        # Smart sorting: prioritize exact matches, then chronological expiry
+        if results_dicts:
+            from datetime import datetime
+
+            def parse_expiry(exp_str):
+                if not exp_str:
+                    return datetime.max
+                try:
+                    return datetime.strptime(exp_str, "%d-%b-%y")
+                except ValueError:
+                    try:
+                        return datetime.strptime(exp_str, "%d-%b-%Y")
+                    except ValueError:
+                        return datetime.max
 
             def sort_key(r):
                 name = r["name"] or ""
                 symbol = r["symbol"] or ""
-                # Priority 1: Exact match on name/underlying
-                name_exact = 0 if name.upper() == primary_term else 1
-                # Priority 2: Name starts with search term
-                name_starts = 0 if name.upper().startswith(primary_term) else 1
-                # Priority 3: Symbol starts with search term
-                symbol_starts = 0 if symbol.upper().startswith(primary_term) else 1
-                # Priority 4: Alphabetical by symbol
-                return (name_exact, name_starts, symbol_starts, symbol)
+                expiry_date = parse_expiry(r.get("expiry"))
+                
+                # Priority 1: Exact match on name/underlying (if query provided)
+                name_exact = 0
+                name_starts = 0
+                symbol_starts = 0
+                
+                if primary_term:
+                    name_exact = 0 if name.upper() == primary_term else 1
+                    name_starts = 0 if name.upper().startswith(primary_term) else 1
+                    symbol_starts = 0 if symbol.upper().startswith(primary_term) else 1
+                
+                # Priority 2: Chronological expiry
+                # Priority 3: Alphabetical by symbol
+                return (name_exact, name_starts, symbol_starts, expiry_date, symbol)
 
             results_dicts.sort(key=sort_key)
 

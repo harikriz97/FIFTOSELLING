@@ -14,7 +14,7 @@ ZERO LATENCY IMPACT - all metrics collected in background thread.
 
 import csv
 import io
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytz
 from flask import Blueprint, Response, jsonify, request
@@ -31,10 +31,10 @@ health_bp = Blueprint("health_bp", __name__, url_prefix="/health")
 
 
 def convert_to_ist(timestamp):
-    """Convert UTC timestamp to IST"""
+    """Convert timezone.utc timestamp to IST"""
     if isinstance(timestamp, str):
         timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-    utc = pytz.timezone("UTC")
+    utc = pytz.utc
     ist = pytz.timezone("Asia/Kolkata")
     if timestamp.tzinfo is None:
         timestamp = utc.localize(timestamp)

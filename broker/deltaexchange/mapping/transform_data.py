@@ -1,4 +1,4 @@
-﻿# Mapping OpenAlgo API Request to Delta Exchange API Parameters
+# Mapping OpenAlgo API Request to Delta Exchange API Parameters
 # Delta Exchange API docs: https://docs.delta.exchange
 
 from database.token_db import get_br_symbol, get_symbol_info, get_token
@@ -103,7 +103,7 @@ def transform_data(data, token):
     if data.get("client_order_id"):
         transformed["client_order_id"] = str(data["client_order_id"])
 
-    # Bracket order fields — forward any that are present
+    # Bracket order fields � forward any that are present
     bracket_fields = (
         "bracket_stop_loss_price",
         "bracket_stop_loss_limit_price",
@@ -132,9 +132,9 @@ def transform_modify_order_data(data):
         stop_price   (str) - Stop trigger price (for SL / SL-M orders only)
 
     OpenAlgo pricetype mapping:
-        MARKET / LIMIT  → no stop_price
-        SL              → limit_price = price, stop_price = trigger_price
-        SL-M            → limit_price = "0",  stop_price = trigger_price
+        MARKET / LIMIT  ? no stop_price
+        SL              ? limit_price = price, stop_price = trigger_price
+        SL-M            ? limit_price = "0",  stop_price = trigger_price
     """
     orderid = data["orderid"]
     # Composite ID format: "{product_id}:{order_id}"
@@ -149,7 +149,7 @@ def transform_modify_order_data(data):
     pricetype = str(data.get("pricetype", "")).upper()
     is_stop_order = pricetype in ("SL", "SL-M")
 
-    # For stop-market (SL-M) orders the limit_price is irrelevant — use "0".
+    # For stop-market (SL-M) orders the limit_price is irrelevant � use "0".
     # For stop-limit (SL) orders the limit_price is the limit leg.
     if pricetype == "SL-M":
         limit_price = "0"

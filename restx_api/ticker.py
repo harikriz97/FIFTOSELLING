@@ -1,6 +1,6 @@
 import importlib
 import os
-from datetime import UTC, datetime, timedelta, timezone, date
+from datetime import timezone, datetime, timedelta, timezone, date
 
 import pandas as pd
 import pytz
@@ -52,8 +52,8 @@ class TextResponse(Response):
 
 def convert_timestamp(timestamp: float, interval: str) -> str | tuple[str, str]:
     """Convert timestamp to appropriate format based on interval"""
-    # Convert timestamp to datetime in UTC
-    dt = datetime.fromtimestamp(timestamp, tz=UTC)
+    # Convert timestamp to datetime in timezone.utc
+    dt = datetime.fromtimestamp(timestamp, tz=timezone.utc)
 
     # Convert to IST
     ist = pytz.timezone("Asia/Kolkata")

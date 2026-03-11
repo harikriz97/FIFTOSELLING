@@ -1449,7 +1449,7 @@ class WebSocketProxy:
                         self.socket.recv_multipart(),
                         timeout=0.3,  # Increased from 0.1s (66% less CPU usage)
                     )
-                except TimeoutError:
+                except aio.TimeoutError:
                     # No message received within timeout, continue the loop
                     continue
 

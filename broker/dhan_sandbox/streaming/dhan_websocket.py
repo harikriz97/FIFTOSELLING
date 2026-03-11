@@ -11,7 +11,7 @@ import struct
 import threading
 import time
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Union
 
 import websockets
@@ -872,7 +872,7 @@ class DhanWebSocket:
 
             # Helper function to convert timestamp like official Dhan client
             def utc_time(epoch_time):
-                """Converts EPOCH time to UTC time."""
+                """Converts EPOCH time to timezone.utc time."""
                 try:
                     return datetime.fromtimestamp(epoch_time).strftime("%H:%M:%S")
                 except:
@@ -1420,7 +1420,7 @@ class DhanWebSocket:
 
             # Helper function to convert timestamp like official Dhan client
             def utc_time(epoch_time):
-                """Converts EPOCH time to UTC time."""
+                """Converts EPOCH time to timezone.utc time."""
                 try:
                     return datetime.fromtimestamp(epoch_time).strftime("%H:%M:%S")
                 except:

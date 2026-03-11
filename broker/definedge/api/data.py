@@ -3,7 +3,7 @@ import http.client
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pandas as pd
@@ -604,7 +604,7 @@ class BrokerData:
 
                     # Parse CSV response
                     # Format for day/minute: Dateandtime, Open, High, Low, Close, Volume, OI
-                    # Format for tick: UTC(seconds), LTP, LTQ, OI
+                    # Format for tick: timezone.utc(seconds), LTP, LTQ, OI
                     csv_data = response.text.strip()
 
                     if not csv_data:
@@ -615,16 +615,16 @@ class BrokerData:
                         continue
 
                     # Log first few lines of CSV for debugging
-                    csv_lines = csv_data.split("\n")[:5]
-                    logger.debug(f"Debug - First few lines of CSV: {csv_lines}")
-                    logger.debug(f"Debug - Total lines in CSV: {len(csv_data.split('\n'))}")
+                    csv_lines = csv_data.split("\n")
+                    logger.debug(f"Debug - First few lines of CSV: {csv_lines[:5]}")
+                    logger.debug(f"Debug - Total lines in CSV: {len(csv_lines)}")
                     logger.debug(f"Debug - Timeframe: {timeframe}, Interval: {interval}")
 
                     # Parse CSV data
                     from io import StringIO
 
                     if timeframe == "tick":
-                        # For tick data: UTC(seconds), LTP, LTQ, OI
+                        # For tick data: timezone.utc(seconds), LTP, LTQ, OI
                         chunk_df = pd.read_csv(
                             StringIO(csv_data),
                             names=["timestamp", "close", "volume", "oi"],
@@ -821,18 +821,18 @@ class BrokerData:
                 # For daily timeframe, ensure timestamps are at midnight
                 df["timestamp"] = pd.to_datetime(df["timestamp"]).dt.normalize()
                 # Don't add any offset for daily data - keep at midnight
-                # Convert to Unix epoch (treating as naive timestamp, will be interpreted as UTC)
+                # Convert to Unix epoch (treating as naive timestamp, will be interpreted as timezone.utc)
                 df["timestamp"] = df["timestamp"].astype("int64") // 10**9
             else:
                 # For intraday intervals (minute data)
                 # Definedge returns timestamps in IST (Indian Standard Time)
-                # We need to localize them as IST and convert to UTC before converting to Unix epoch
+                # We need to localize them as IST and convert to timezone.utc before converting to Unix epoch
                 # This ensures the OpenAlgo client interprets them correctly
                 # Localize as IST (the timestamps from Definedge are in IST)
                 df["timestamp"] = df["timestamp"].dt.tz_localize("Asia/Kolkata")
-                # Convert to UTC for storage as Unix epoch
-                df["timestamp"] = df["timestamp"].dt.tz_convert("UTC")
-                # Now convert to Unix epoch (this will be in UTC)
+                # Convert to timezone.utc for storage as Unix epoch
+                df["timestamp"] = df["timestamp"].dt.tz_convert("timezone.utc")
+                # Now convert to Unix epoch (this will be in timezone.utc)
                 df["timestamp"] = (
                     df["timestamp"].astype("int64") // 10**9
                 )  # Convert to Unix epoch in seconds

@@ -735,10 +735,12 @@ def master_contract_download():
     try:
         # Samco consolidated scrip master file
         url = "https://developers.stocknote.com/doc/ScripMaster.csv"
-        output_path = "tmp/samco_scripmaster.csv"
-
-        # Ensure tmp directory exists
-        os.makedirs("tmp", exist_ok=True)
+        # Use absolute path for tmp directory
+        base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        tmp_dir = os.path.join(base_dir, "tmp")
+        if not os.path.exists(tmp_dir):
+            os.makedirs(tmp_dir)
+        output_path = os.path.join(tmp_dir, "samco_scripmaster.csv")
 
         logger.info(f"Downloading ScripMaster from {url}")
         response = requests.get(url, timeout=60)

@@ -6,7 +6,7 @@ Uses historical OHLCV candle data and Black-76 model to compute IV at each
 candle's close price. Returns IV time series suitable for charting.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import pytz
@@ -117,7 +117,7 @@ def _convert_timestamp_to_ist(df):
                 # Try as string datetime
                 df["datetime"] = pd.to_datetime(df["timestamp"])
                 if df["datetime"].dt.tz is None:
-                    df["datetime"] = df["datetime"].dt.tz_localize("UTC").dt.tz_convert(ist)
+                    df["datetime"] = df["datetime"].dt.tz_localize("timezone.utc").dt.tz_convert(ist)
                 else:
                     df["datetime"] = df["datetime"].dt.tz_convert(ist)
 
@@ -423,7 +423,7 @@ def _calculate_iv_series(df_option, df_underlying, strike, expiry_dt, flag, inte
                 # IV calculation failed (deep ITM, no time value, etc.)
                 iv_value = None
 
-        # Convert timestamp to Unix seconds (UTC) for lightweight-charts
+        # Convert timestamp to Unix seconds (timezone.utc) for lightweight-charts
         unix_seconds = int(ts.timestamp())
 
         iv_data.append({

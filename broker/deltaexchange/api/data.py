@@ -10,7 +10,7 @@
 
 import os
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pandas as pd
@@ -687,8 +687,8 @@ class BrokerData:
     @staticmethod
     def _to_epoch(date_str: str, end_of_day: bool = False) -> int:
         """
-        Convert a YYYY-MM-DD date string to a Unix epoch (seconds, UTC).
-        Uses UTC midnight for start, UTC 23:59:59 for end.
+        Convert a YYYY-MM-DD date string to a Unix epoch (seconds, timezone.utc).
+        Uses timezone.utc midnight for start, timezone.utc 23:59:59 for end.
         """
         import calendar
         fmt = "%Y-%m-%d %H:%M:%S"
@@ -696,5 +696,5 @@ class BrokerData:
             dt = datetime.strptime(f"{date_str} 23:59:59", fmt)
         else:
             dt = datetime.strptime(f"{date_str} 00:00:00", fmt)
-        # calendar.timegm interprets the struct_time as UTC regardless of local timezone
+        # calendar.timegm interprets the struct_time as timezone.utc regardless of local timezone
         return calendar.timegm(dt.timetuple())

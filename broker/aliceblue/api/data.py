@@ -2,7 +2,7 @@ import json
 import os
 import threading
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import httpx
@@ -819,7 +819,7 @@ class BrokerData:
                 df["timestamp"] = df["timestamp"].dt.normalize()
                 df["timestamp"] = df["timestamp"] + pd.Timedelta(hours=5, minutes=30)
 
-                # Convert directly to Unix epoch (naive → treated as UTC by pandas)
+                # Convert directly to Unix epoch (naive → treated as timezone.utc by pandas)
                 df["timestamp"] = df["timestamp"].astype("int64") // 10**9
             else:
                 # For intraday data, adjust timestamps to represent the start of the candle

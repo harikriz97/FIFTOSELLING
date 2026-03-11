@@ -4,7 +4,7 @@ import os
 import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pandas as pd
@@ -661,7 +661,7 @@ class BrokerData:
 
             # For daily data, append today's data from quotes if it's missing
             if interval == "D":
-                # Create today's timestamp at 00:00:00 UTC then add 5:30 hours for IST (to match Angel's format)
+                # Create today's timestamp at 00:00:00 timezone.utc then add 5:30 hours for IST (to match Angel's format)
                 # This ensures daily candles align with IST trading hours
                 utc_today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
                 ist_today = utc_today + timedelta(hours=5, minutes=30)

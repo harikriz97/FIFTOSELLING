@@ -2,7 +2,7 @@ import json
 import os
 import time
 import traceback
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Union
 
 import httpx
@@ -223,7 +223,7 @@ class BrokerData:
         return groww_exchange, segment, trading_symbol
 
     def _convert_date_to_utc(self, date_str: str) -> str:
-        """Convert IST date to UTC date for API request"""
+        """Convert IST date to timezone.utc date for API request"""
         # Simply return the date string as the API expects YYYY-MM-DD format
         return date_str
 
@@ -273,7 +273,7 @@ class BrokerData:
 
             # Apply timezone handling
             if hasattr(df.index, "tz") and df.index.tz is None:
-                df.index = df.index.tz_localize("UTC").tz_convert(ist_tz)
+                df.index = df.index.tz_localize("timezone.utc").tz_convert(ist_tz)
             elif hasattr(df.index, "tz"):
                 df.index = df.index.tz_convert(ist_tz)
 
@@ -506,11 +506,11 @@ class BrokerData:
                     else:
                         current_date = start_date + timedelta(days=i)
 
-                    # For daily data, use midnight UTC for clean date display
+                    # For daily data, use midnight timezone.utc for clean date display
                     # This will show as just the date when converted
                     midnight_utc = datetime.combine(current_date, datetime.min.time())
-                    # Create as UTC directly (pytz is already imported at the top)
-                    utc = pytz.UTC
+                    # Create as timezone.utc directly (pytz is already imported at the top)
+                    utc = pytz.timezone.utc
                     midnight_utc = utc.localize(midnight_utc)
                     dates.append(midnight_utc)
                     rows.append(row)
@@ -518,7 +518,7 @@ class BrokerData:
                 # Create DataFrame with dates as index initially
                 if dates and rows:
                     df = pd.DataFrame(rows, index=pd.DatetimeIndex(dates))
-                    # Add timestamp column - these will be midnight UTC timestamps
+                    # Add timestamp column - these will be midnight timezone.utc timestamps
                     df["timestamp"] = [int(dt.timestamp()) for dt in df.index]
                     # Reset index to have timestamp as a column (matching Angel format)
                     df = df.reset_index(drop=True)

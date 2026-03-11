@@ -281,7 +281,11 @@ def delete_5paisa_temp_data(output_path):
 def master_contract_download():
     logger.info("Starting Master Contract Download Process")
     url = "https://openapi.5paisa.com/VendorsAPI/Service1.svc/ScripMaster/segment/all"
-    output_path = "tmp/5paisa.csv"
+    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    tmp_dir = os.path.join(base_dir, "tmp")
+    if not os.path.exists(tmp_dir):
+        os.makedirs(tmp_dir)
+    output_path = os.path.join(tmp_dir, "5paisa.csv")
 
     # Ensure tmp directory exists
     os.makedirs("tmp", exist_ok=True)

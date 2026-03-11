@@ -1,7 +1,7 @@
 import csv
 import io
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytz
 from flask import Blueprint, Response, jsonify, render_template, request, session
@@ -17,10 +17,10 @@ traffic_bp = Blueprint("traffic_bp", __name__, url_prefix="/traffic")
 
 
 def convert_to_ist(timestamp):
-    """Convert UTC timestamp to IST"""
+    """Convert timezone.utc timestamp to IST"""
     if isinstance(timestamp, str):
         timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-    utc = pytz.timezone("UTC")
+    utc = pytz.utc
     ist = pytz.timezone("Asia/Kolkata")
     if timestamp.tzinfo is None:
         timestamp = utc.localize(timestamp)

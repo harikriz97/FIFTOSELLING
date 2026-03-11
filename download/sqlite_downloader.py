@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 from dotenv import load_dotenv
@@ -75,7 +75,7 @@ def fetch_and_store(symbol):
         print(f"[{symbol}] No new rows after filtering.")
         return
 
-    # Convert timestamps from UTC to IST (subtract 5:30 hours)
+    # Convert timestamps from timezone.utc to IST (subtract 5:30 hours)
     ist_timestamps = df.index - timedelta(hours=5, minutes=30)
 
     df["SYMBOL"] = symbol

@@ -150,7 +150,7 @@ def _get_all_open_orders(auth):
 def get_order_book(auth):
     """Fetch all orders for today (open + history) for UI display."""
     try:
-        from datetime import datetime
+        from datetime import datetime, timezone
         import pytz
         
         # Get today's date in IST
@@ -175,8 +175,8 @@ def get_order_book(auth):
             created_at = order.get("created_at")
             if created_at:
                 try:
-                    # Parse UTC timestamp and convert to IST
-                    dt_utc = datetime.strptime(created_at[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=pytz.UTC)
+                    # Parse timezone.utc timestamp and convert to IST
+                    dt_utc = datetime.strptime(created_at[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=pytz.timezone.utc)
                     dt_ist = dt_utc.astimezone(ist)
                     if dt_ist.date() == today_date:
                         today_orders.append(order)
@@ -207,8 +207,8 @@ def get_trade_book(auth):
                 created_at = trade.get("created_at")
                 if created_at:
                     try:
-                        # Parse UTC timestamp and convert to IST
-                        dt_utc = datetime.strptime(created_at[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=pytz.UTC)
+                        # Parse timezone.utc timestamp and convert to IST
+                        dt_utc = datetime.strptime(created_at[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=pytz.timezone.utc)
                         dt_ist = dt_utc.astimezone(ist)
                         if dt_ist.date() == today_date:
                             today_trades.append(trade)

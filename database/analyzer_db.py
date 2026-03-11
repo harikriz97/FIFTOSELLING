@@ -3,7 +3,7 @@
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytz
 from sqlalchemy import Column, DateTime, Index, Integer, String, Text, create_engine
@@ -74,7 +74,7 @@ class AnalyzerLog(Base):
             "api_type": self.api_type,
             "request_data": request_data,
             "response_data": response_data,
-            "created_at": self.created_at.astimezone(pytz.UTC).isoformat(),
+            "created_at": self.created_at.astimezone(pytz.timezone.utc).isoformat(),
         }
 
 

@@ -73,7 +73,7 @@ fernet = get_encryption_key()
 def get_session_based_cache_ttl():
     """Calculate cache TTL based on daily session expiry time in .env"""
     try:
-        from datetime import datetime
+        from datetime import datetime, timezone
 
         import pytz
 
@@ -82,7 +82,7 @@ def get_session_based_cache_ttl():
         hour, minute = map(int, expiry_time.split(":"))
 
         # Calculate time until next session expiry
-        now_utc = datetime.now(pytz.timezone("UTC"))
+        now_utc = datetime.now(pytz.utc)
         now_ist = now_utc.astimezone(pytz.timezone("Asia/Kolkata"))
 
         # Today's expiry time

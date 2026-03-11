@@ -2,7 +2,7 @@ import csv
 import io
 import json
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytz
 from flask import (
@@ -320,7 +320,7 @@ def clear_logs():
     """Clear analyzer logs"""
     try:
         # Delete all logs older than 24 hours
-        cutoff = datetime.now(pytz.UTC) - timedelta(hours=24)
+        cutoff = datetime.now(pytz.timezone.utc) - timedelta(hours=24)
         AnalyzerLog.query.filter(AnalyzerLog.created_at < cutoff).delete()
         db_session.commit()
         flash("Analyzer logs cleared successfully", "success")

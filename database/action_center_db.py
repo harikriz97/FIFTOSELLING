@@ -2,7 +2,7 @@
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytz
 from sqlalchemy import Column, DateTime, Index, Integer, String, Text, create_engine
@@ -34,7 +34,7 @@ Base.query = db_session.query_property()
 def get_ist_timestamp():
     """Get current timestamp in IST format"""
     try:
-        utc_now = datetime.now(pytz.UTC)
+        utc_now = datetime.now(pytz.timezone.utc)
         ist = pytz.timezone("Asia/Kolkata")
         ist_now = utc_now.astimezone(ist)
         return ist_now.strftime("%Y-%m-%d %H:%M:%S IST")

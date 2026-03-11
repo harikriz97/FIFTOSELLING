@@ -3,7 +3,7 @@ import os
 import threading
 import time
 import urllib.parse
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pandas as pd
@@ -707,16 +707,16 @@ class BrokerData:
                 # Calculate chunk end date
                 current_end = min(current_start + timedelta(days=chunk_days - 1), to_date)
 
-                # Set start time to market open (09:15 IST -> 03:45 UTC)
+                # Set start time to market open (09:15 IST -> 03:45 timezone.utc)
                 chunk_start = current_start.replace(hour=3, minute=45, second=0, microsecond=0)
                 
                 # Set end time
                 current_time = pd.Timestamp.now()
                 if current_end.date() == current_time.date():
-                    # Convert current IST to approximate UTC
+                    # Convert current IST to approximate timezone.utc
                     chunk_end = current_time - pd.Timedelta(hours=5, minutes=30)
                 else:
-                    # For past dates, set end time to market close (15:30 IST -> 10:00 UTC)
+                    # For past dates, set end time to market close (15:30 IST -> 10:00 timezone.utc)
                     chunk_end = current_end.replace(hour=10, minute=0, second=0, microsecond=0)
 
                 # Format dates as ISO strings

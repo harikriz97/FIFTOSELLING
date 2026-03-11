@@ -518,8 +518,13 @@ class AngelWebSocketAdapter(BaseBrokerWebSocketAdapter):
             if isinstance(message, bytes) or isinstance(message, bytearray):
                 self.logger.debug(f"Received binary data of length: {len(message)}")
                 # We need to parse the binary data according to Angel's format
-                # For now, we'll log what we have and exit early
-                return
+                try:
+                    message = self.ws_client._parse_binary_data(message)
+                    if not message:
+                        return
+                except Exception as parse_err:
+                    self.logger.error(f"Error parsing binary data: {parse_err}")
+                    return
 
             # The existing code assumes message is a dictionary, but it might not be
             if not isinstance(message, dict):

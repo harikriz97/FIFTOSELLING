@@ -8,7 +8,7 @@ Optimized for backtesting and analytical queries.
 
 import os
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -953,12 +953,12 @@ def _get_aggregated_ohlcv(
         # Get market open time for this exchange (in seconds from midnight)
         market_open_seconds = _get_market_open_seconds(exchange)
 
-        # IST timezone offset from UTC (5 hours 30 minutes = 19800 seconds)
-        # We need this because timestamps are in UTC epoch
+        # IST timezone offset from timezone.utc (5 hours 30 minutes = 19800 seconds)
+        # We need this because timestamps are in timezone.utc epoch
         ist_offset = 19800
 
         # Candle alignment algorithm:
-        # 1. Convert UTC timestamp to IST by adding ist_offset
+        # 1. Convert timezone.utc timestamp to IST by adding ist_offset
         # 2. Get seconds from midnight: (timestamp + ist_offset) % 86400
         # 3. Get trading seconds: seconds_from_midnight - market_open_seconds
         # 4. Calculate bucket: (trading_seconds / interval_seconds) * interval_seconds
@@ -1050,7 +1050,7 @@ def _get_daily_aggregated_ohlcv(
         interval_type = parsed["type"]
         interval_value = parsed.get("value", 1)
 
-        # IST timezone offset from UTC (5 hours 30 minutes = 19800 seconds)
+        # IST timezone offset from timezone.utc (5 hours 30 minutes = 19800 seconds)
         ist_offset = 19800
 
         # Build the GROUP BY expression based on interval type
@@ -1101,8 +1101,8 @@ def _get_daily_aggregated_ohlcv(
             return pd.DataFrame()
 
         # Build the query - aggregate from D (daily) data
-        # Return timestamp as UTC epoch representing the IST date
-        # (frontend will interpret as UTC which visually shows the IST date)
+        # Return timestamp as timezone.utc epoch representing the IST date
+        # (frontend will interpret as timezone.utc which visually shows the IST date)
         query = f"""
             SELECT
                 EPOCH({group_expr}) as timestamp,
@@ -2536,7 +2536,7 @@ def export_to_zip(
         total_records = 0
         skipped_intervals = []  # Track computed intervals with missing 1m data
 
-        # IST timezone offset from UTC (5 hours 30 minutes = 19800 seconds)
+        # IST timezone offset from timezone.utc (5 hours 30 minutes = 19800 seconds)
         ist_offset = 19800
 
         with zipfile.ZipFile(abs_output, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
@@ -2700,7 +2700,7 @@ def export_to_zip(
 
                             if not df.empty:
                                 # Format timestamp as date and time columns
-                                # Add IST offset (19800 seconds) for display since aggregated timestamps are UTC
+                                # Add IST offset (19800 seconds) for display since aggregated timestamps are timezone.utc
                                 df["date"] = pd.to_datetime(
                                     df["ts"] + ist_offset, unit="s"
                                 ).dt.strftime("%Y-%m-%d")

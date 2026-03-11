@@ -1,7 +1,7 @@
 import threading
 import time as time_module
 import traceback
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from datetime import time as dt_time
 from importlib import import_module
 
@@ -43,7 +43,7 @@ def parse_trade_timestamp(timestamp_str, fallback_date=None):
         try:
             dt = pd.to_datetime(timestamp_str, unit="s")
             if dt.tz is None:
-                return dt.tz_localize("UTC").tz_convert(ist)
+                return dt.tz_localize("timezone.utc").tz_convert(ist)
             return dt.tz_convert(ist)
         except Exception as e:
             logger.warning(f"Failed to parse numeric timestamp {timestamp_str}: {e}")
@@ -153,13 +153,13 @@ def convert_timestamp_to_ist(df, symbol=""):
                     # Try as string datetime
                     df["datetime"] = pd.to_datetime(df["timestamp"])
                     if df["datetime"].dt.tz is None:
-                        df["datetime"] = df["datetime"].dt.tz_localize("UTC").dt.tz_convert(ist)
+                        df["datetime"] = df["datetime"].dt.tz_localize("timezone.utc").dt.tz_convert(ist)
                     else:
                         df["datetime"] = df["datetime"].dt.tz_convert(ist)
         elif "datetime" in df.columns:
             df["datetime"] = pd.to_datetime(df["datetime"])
             if df["datetime"].dt.tz is None:
-                df["datetime"] = df["datetime"].dt.tz_localize("UTC").dt.tz_convert(ist)
+                df["datetime"] = df["datetime"].dt.tz_localize("timezone.utc").dt.tz_convert(ist)
             else:
                 df["datetime"] = df["datetime"].dt.tz_convert(ist)
         else:
@@ -397,7 +397,7 @@ def get_pnl_data():
 
             # Sort trades by time
             trades_list.sort(
-                key=lambda x: x.get("parsed_time") or datetime.min.replace(tzinfo=pytz.UTC)
+                key=lambda x: x.get("parsed_time") or datetime.min.replace(tzinfo=pytz.timezone.utc)
             )
 
             symbol = trades_list[0].get("symbol", "")
@@ -534,7 +534,7 @@ def get_pnl_data():
                                 position_windows,
                                 key=lambda x: x["start_time"]
                                 if x["start_time"]
-                                else datetime.min.replace(tzinfo=pytz.UTC),
+                                else datetime.min.replace(tzinfo=pytz.timezone.utc),
                             )
 
                             # Calculate PnL for each position window
@@ -1058,8 +1058,8 @@ def get_pnl_data():
                 try:
                     # Convert to timestamp - handle timezone-aware datetime
                     if hasattr(idx, "tz") and idx.tz is not None:
-                        # Already timezone-aware, convert to UTC then to timestamp
-                        timestamp_ms = int(idx.tz_convert("UTC").timestamp() * 1000)
+                        # Already timezone-aware, convert to timezone.utc then to timestamp
+                        timestamp_ms = int(idx.tz_convert("timezone.utc").timestamp() * 1000)
                     else:
                         # Naive datetime, assume it's already in local time
                         timestamp_ms = int(idx.timestamp() * 1000)

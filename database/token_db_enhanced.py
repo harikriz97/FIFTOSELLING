@@ -594,9 +594,20 @@ class BrokerSymbolCache:
 
             matches.append(symbol_data)
 
-        # Smart sorting: prioritize exact underlying matches, then alphabetical
+        # Smart sorting: prioritize exact underlying matches, then chronological expiry
         # Extract the primary search term (first term) for relevance scoring
         primary_term = query_terms[0] if query_terms else None
+
+        def parse_expiry(exp_str):
+            if not exp_str:
+                return datetime.max
+            try:
+                return datetime.strptime(exp_str, "%d-%b-%y")
+            except ValueError:
+                try:
+                    return datetime.strptime(exp_str, "%d-%b-%Y")
+                except ValueError:
+                    return datetime.max
 
         def sort_key(s):
             # Priority 1: Exact match on underlying (e.g., "NIFTY" matches underlying="NIFTY" exactly)
@@ -612,8 +623,11 @@ class BrokerSymbolCache:
             # Priority 3: Symbol starts with search term
             symbol_starts = 0 if (primary_term and s.symbol.upper().startswith(primary_term)) else 1
 
-            # Priority 4: Alphabetical by symbol
-            return (underlying_exact, underlying_starts, symbol_starts, s.symbol)
+            # Priority 4: Chronological expiry
+            expiry_date = parse_expiry(s.expiry)
+            
+            # Priority 5: Alphabetical by symbol
+            return (underlying_exact, underlying_starts, symbol_starts, expiry_date, s.symbol)
 
         matches.sort(key=sort_key)
         return matches[:limit]

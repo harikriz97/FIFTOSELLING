@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pandas as pd
@@ -757,7 +757,7 @@ class BrokerData:
             # For daily timeframe, normalize to midnight (date only, no time component)
             df["timestamp"] = df["timestamp"].dt.normalize()
 
-            # Convert to Unix epoch (UTC midnight for the date)
+            # Convert to Unix epoch (timezone.utc midnight for the date)
             df["timestamp"] = df["timestamp"].astype("int64") // 10**9
 
             # Ensure numeric columns
@@ -886,9 +886,9 @@ class BrokerData:
             # Parse timestamp (format: "2019-11-11 10:01:00")
             df["timestamp"] = pd.to_datetime(df["timestamp"])
 
-            # Convert to IST and then to UTC for epoch
+            # Convert to IST and then to timezone.utc for epoch
             df["timestamp"] = df["timestamp"].dt.tz_localize("Asia/Kolkata")
-            df["timestamp"] = df["timestamp"].dt.tz_convert("UTC")
+            df["timestamp"] = df["timestamp"].dt.tz_convert("timezone.utc")
             df["timestamp"] = df["timestamp"].dt.tz_localize(None)
 
             # Convert to Unix epoch

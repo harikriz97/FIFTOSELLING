@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytz
 from sqlalchemy import func
@@ -71,7 +71,7 @@ def generate_order_id():
 def check_rate_limits(user_id):
     """Check if user has hit rate limits recently"""
     try:
-        cutoff = datetime.now(pytz.UTC) - timedelta(minutes=5)
+        cutoff = datetime.now(pytz.timezone.utc) - timedelta(minutes=5)
         rate_limited = AnalyzerLog.query.filter(
             AnalyzerLog.created_at >= cutoff, AnalyzerLog.response_data.like("%rate limit%")
         ).count()
@@ -167,7 +167,7 @@ def analyze_api_request(order_data):
         try:
             if (
                 AnalyzerLog.query.filter(
-                    AnalyzerLog.created_at >= datetime.now(pytz.UTC) - timedelta(minutes=1)
+                    AnalyzerLog.created_at >= datetime.now(pytz.timezone.utc) - timedelta(minutes=1)
                 ).count()
                 > 50
             ):
@@ -270,7 +270,7 @@ def analyze_smart_order_request(order_data):
         try:
             if (
                 AnalyzerLog.query.filter(
-                    AnalyzerLog.created_at >= datetime.now(pytz.UTC) - timedelta(minutes=1)
+                    AnalyzerLog.created_at >= datetime.now(pytz.timezone.utc) - timedelta(minutes=1)
                 ).count()
                 > 50
             ):
@@ -310,7 +310,7 @@ def analyze_cancel_order_request(order_data):
         try:
             if (
                 AnalyzerLog.query.filter(
-                    AnalyzerLog.created_at >= datetime.now(pytz.UTC) - timedelta(minutes=1)
+                    AnalyzerLog.created_at >= datetime.now(pytz.timezone.utc) - timedelta(minutes=1)
                 ).count()
                 > 50
             ):
@@ -350,7 +350,7 @@ def analyze_cancel_all_order_request(order_data):
         try:
             if (
                 AnalyzerLog.query.filter(
-                    AnalyzerLog.created_at >= datetime.now(pytz.UTC) - timedelta(minutes=1)
+                    AnalyzerLog.created_at >= datetime.now(pytz.timezone.utc) - timedelta(minutes=1)
                 ).count()
                 > 50
             ):
@@ -390,7 +390,7 @@ def analyze_close_position_request(order_data):
         try:
             if (
                 AnalyzerLog.query.filter(
-                    AnalyzerLog.created_at >= datetime.now(pytz.UTC) - timedelta(minutes=1)
+                    AnalyzerLog.created_at >= datetime.now(pytz.timezone.utc) - timedelta(minutes=1)
                 ).count()
                 > 50
             ):
@@ -490,7 +490,7 @@ def analyze_modify_order_request(order_data):
         try:
             if (
                 AnalyzerLog.query.filter(
-                    AnalyzerLog.created_at >= datetime.now(pytz.UTC) - timedelta(minutes=1)
+                    AnalyzerLog.created_at >= datetime.now(pytz.timezone.utc) - timedelta(minutes=1)
                 ).count()
                 > 50
             ):
@@ -546,7 +546,7 @@ def analyze_request(request_data, api_type="placeorder", should_log=False):
 def get_analyzer_stats():
     """Get analyzer statistics"""
     try:
-        cutoff = datetime.now(pytz.UTC) - timedelta(hours=24)
+        cutoff = datetime.now(pytz.timezone.utc) - timedelta(hours=24)
 
         # Get recent requests
         recent_requests = AnalyzerLog.query.filter(AnalyzerLog.created_at >= cutoff).all()

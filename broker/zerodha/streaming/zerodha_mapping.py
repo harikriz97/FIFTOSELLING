@@ -8,7 +8,7 @@ Zerodha WebSocket data mapping utilities.
 This module provides utilities for mapping between Zerodha's WebSocket data format
 and OpenAlgo's standard format.
 """
-from datetime import UTC, datetime, timezone
+from datetime import timezone, datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 
@@ -133,7 +133,7 @@ class ZerodhaDataTransformer:
                 "total_sell_quantity": tick_data.get("total_sell_quantity", 0),
                 "average_price": tick_data.get("average_price", 0),
                 "mode": mode,
-                "timestamp": tick_data.get("timestamp", int(datetime.now(UTC).timestamp() * 1000)),
+                "timestamp": tick_data.get("timestamp", int(datetime.now(timezone.utc).timestamp() * 1000)),
             }
 
             # Add OHLC data if available

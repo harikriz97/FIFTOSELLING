@@ -7,21 +7,21 @@ from utils.logging import get_logger
 
 logger = get_logger(__name__)
 
-# IST is UTC+5:30
+# IST is timezone.utc+5:30
 _IST = timezone(timedelta(hours=5, minutes=30))
 _UTC = timezone.utc
 
 
 def _utc_to_ist(timestamp_str):
-    """Convert a UTC timestamp string from Dhan sandbox API to IST.
-    Dhan sandbox returns updateTime in UTC without timezone info.
+    """Convert a timezone.utc timestamp string from Dhan sandbox API to IST.
+    Dhan sandbox returns updateTime in timezone.utc without timezone info.
     """
     if not timestamp_str:
         return timestamp_str
     try:
         # Parse the timestamp (format: '2026-02-19 03:44:27')
         dt = datetime.strptime(timestamp_str, "%Y-%m-%d %H:%M:%S")
-        # Treat it as UTC, then convert to IST
+        # Treat it as timezone.utc, then convert to IST
         dt_utc = dt.replace(tzinfo=_UTC)
         dt_ist = dt_utc.astimezone(_IST)
         # Return in the same format without timezone suffix (frontend handles display)
